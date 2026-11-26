@@ -191,16 +191,15 @@ pub fn panel(ui: &mut Ui, gs: &GameState, spansh: &nexus_spansh::Spansh, rt: &to
         if busy {
             ui.spinner();
         }
-        if clicked {
+        // `star_pos` est optionnel : sans position connue, on ne peut pas chercher, on le dit.
+        if clicked && gs.location.star_pos.is_none() {
+            st.job.last = Some(Err("Position du vaisseau inconnue : connectez le journal du jeu, puis réessayez.".to_string()));
+        }
+        if clicked && let Some(origin) = gs.location.star_pos {
             let species: Vec<&'static Species> = targets.iter().copied().filter(|s| st.checked.contains(s.name)).collect();
             let radius = f64::from(st.radius);
             let sp = spansh.clone();
             let db = db.cloned();
-            // `star_pos` est optionnel : sans position connue, on ne peut pas chercher, on le dit.
-            let Some(origin) = gs.location.star_pos else {
-                st.job.last = Some(Err("Position du vaisseau inconnue : connectez le journal du jeu, puis réessayez.".to_string()));
-                return action;
-            };
             st.job.run_async(ui.ctx(), rt, async move {
                 let mut set = tokio::task::JoinSet::new();
                 for s in species {
