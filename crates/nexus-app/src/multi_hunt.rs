@@ -83,7 +83,7 @@ fn tour(gs: &GameState, list: &[&SystemHit], f: &Filters) -> PlannedRoute {
             let kept: Vec<&Hit> = s.hits.iter().filter(|h| f.keep(&h.candidate)).collect();
             total += kept.iter().map(|h| h.candidate.value_first_logged).sum::<i64>();
             let note = kept.iter().map(|h| format!("{} {:.0}% ({})", h.species, h.candidate.chance * 100.0, h.candidate.body)).collect::<Vec<_>>().join(" · ");
-            tours::Stop { system: s.system.clone(), pos: kept.first().and_then(|h| h.candidate.system_pos), note, value: kept.iter().map(|h| h.candidate.value_first_logged).sum() }
+            tours::Stop { system: s.system.clone(), pos: kept.first().and_then(|h| h.candidate.system_pos), note, value: kept.iter().map(|h| h.candidate.value_first_logged as u64).sum() }
         })
         .collect();
     let summary = format!("{} systèmes · plusieurs espèces · jusqu'à {} si premier", list.len(), short_credits(total));
