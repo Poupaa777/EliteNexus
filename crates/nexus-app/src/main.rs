@@ -20,6 +20,7 @@ mod icon;
 mod jobs;
 mod market;
 mod mcp;
+mod multi_hunt;
 mod notices;
 mod overlay;
 mod pages;
