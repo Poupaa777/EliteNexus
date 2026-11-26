@@ -185,7 +185,11 @@ pub fn show(ui: &mut Ui, gs: &GameState, st: &mut ExobioUi, spansh: &nexus_spans
             );
             ui.add_space(GAP);
             match st.strategy {
-                Strategy::Bonus => bonus_hunt(ui, gs, st, spansh, rt, db),
+                                Strategy::Bonus => crate::multi_hunt::panel(ui, gs, spansh, rt, db).map(|a| match a {
+                    crate::multi_hunt::HuntAction::Follow(route) => ExoAction::Follow(route),
+                    crate::multi_hunt::HuntAction::PlotTo(system) => ExoAction::PlotTo(system),
+                }),
+
                 Strategy::Known => known_species(ui, gs, st, spansh, rt),
             }
         }
@@ -194,6 +198,7 @@ pub fn show(ui: &mut Ui, gs: &GameState, st: &mut ExobioUi, spansh: &nexus_spans
 
 /// The bonus hunt: where a valuable species should grow and nobody sharing data has mapped or
 /// sampled (see untouched.rs for what that can and cannot prove).
+#[allow(dead_code)]
 fn bonus_hunt(ui: &mut Ui, gs: &GameState, st: &mut ExobioUi, spansh: &nexus_spansh::Spansh, rt: &tokio::runtime::Handle, db: Option<&nexus_galaxy::GalaxyDb>) -> Option<ExoAction> {
     if st.job.tick() {
         st.shown = ROWS;
