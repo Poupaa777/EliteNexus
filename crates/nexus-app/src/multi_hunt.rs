@@ -188,6 +188,9 @@ pub fn panel(ui: &mut Ui, gs: &GameState, spansh: &nexus_spansh::Spansh, rt: &to
         let busy = st.job.busy();
         let label = if busy { format!("{} Searching…", icon::HOURGLASS) } else { format!("{} Search", icon::MAGNIFYING_GLASS) };
         let clicked = ui.add_enabled_ui(!busy && !st.checked.is_empty(), |ui| widgets::primary_button(ui, &label)).inner.clicked();
+        if busy {
+            ui.spinner();
+        }
         if clicked {
             let species: Vec<&'static Species> = targets.iter().copied().filter(|s| st.checked.contains(s.name)).collect();
             let radius = f64::from(st.radius);
@@ -219,9 +222,6 @@ pub fn panel(ui: &mut Ui, gs: &GameState, spansh: &nexus_spansh::Spansh, rt: &to
                 stats.sort_by(|a, b| a.0.cmp(b.0));
                 Ok((merge(lists), stats))
             });
-        }
-        if busy {
-            ui.spinner();
         }
     });
     ui.add_space(6.0);
