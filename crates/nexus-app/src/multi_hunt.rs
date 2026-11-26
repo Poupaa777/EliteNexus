@@ -83,7 +83,7 @@ fn tour(gs: &GameState, list: &[&SystemHit], f: &Filters) -> PlannedRoute {
             let kept: Vec<&Hit> = s.hits.iter().filter(|h| f.keep(&h.candidate)).collect();
             total += kept.iter().map(|h| h.candidate.value_first_logged).sum::<i64>();
             let note = kept.iter().map(|h| format!("{} {:.0}% ({})", h.species, h.candidate.chance * 100.0, h.candidate.body)).collect::<Vec<_>>().join(" · ");
-            tours::Stop { system: s.system.clone(), pos: kept.first().and_then(|h| h.candidate.system_pos), note }
+            tours::Stop { system: s.system.clone(), pos: kept.first().and_then(|h| h.candidate.system_pos), note, value: kept.iter().map(|h| h.candidate.value_first_logged).sum() }
         })
         .collect();
     let summary = format!("{} systèmes · plusieurs espèces · jusqu'à {} si premier", list.len(), short_credits(total));
@@ -190,10 +190,14 @@ pub fn panel(ui: &mut Ui, gs: &GameState, spansh: &nexus_spansh::Spansh, rt: &to
         let clicked = ui.add_enabled_ui(!busy && !st.checked.is_empty(), |ui| widgets::primary_button(ui, &label)).inner.clicked();
         if clicked {
             let species: Vec<&'static Species> = targets.iter().copied().filter(|s| st.checked.contains(s.name)).collect();
-            let origin = gs.location.star_pos;
             let radius = f64::from(st.radius);
             let sp = spansh.clone();
             let db = db.cloned();
+            // `star_pos` est optionnel : sans position connue, on ne peut pas chercher, on le dit.
+            let Some(origin) = gs.location.star_pos else {
+                st.job.last = Some(Err("Position du vaisseau inconnue : connectez le journal du jeu, puis réessayez.".to_string()));
+                return action;
+            };
             st.job.run_async(ui.ctx(), rt, async move {
                 let mut set = tokio::task::JoinSet::new();
                 for s in species {
